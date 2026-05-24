@@ -1,97 +1,66 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Acessibilidade RN
 
-# Getting Started
+Aplicativo React Native para avaliação empírica de propriedades de acessibilidade comparando duas implementações:
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+- **Componentes nativos** do React Native (`Text`, `Image`, `TextInput`, `Pressable`, `Switch`)
+- **Componentes do React Native Paper**
 
-## Step 1: Start Metro
+Cada tela isola uma única propriedade de acessibilidade e renderiza as duas implementações lado a lado, com configuração idêntica, permitindo verificar o que é anunciado pelo leitor de tela (TalkBack/VoiceOver) em cada caso.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Componentes avaliados
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- **Text** — `accessibilityLabel`, `accessibilityRole`, `accessibilityHint`, agrupamento, `accessibilityElementsHidden` (Android), `accessibilityLiveRegion`, leitura ao focar
+- **Image** — descrição padrão, `accessibilityLabel`, prop `alt`
+- **Input (TextInput)** — `accessibilityLabel`, placeholder, valor, password, read-only, disabled, hint
+- **Button (Pressable / Paper Button)** — label, `disabled`, hint, `busy`, `selected`, `expanded`, togglebutton + `checked`, `accessibilityLabelledBy`
+- **Switch** — anúncio inicial, toggle, disabled, hint
+
+## Stack
+
+- React Native 0.85
+- React Native Paper 5
+- React Navigation 7 (native stack)
+- TypeScript
+
+## Como rodar
+
+Pré-requisitos: ambiente React Native configurado conforme a [documentação oficial](https://reactnative.dev/docs/set-up-your-environment) (Node ≥ 22.11, JDK 17, Android SDK ou Xcode).
 
 ```sh
-# Using npm
-npm start
+npm install
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# Android
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# iOS (rodar `bundle exec pod install` em ios/ na primeira vez)
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Para iniciar apenas o Metro:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```sh
+npm start
+```
 
-## Step 3: Modify your app
+## Estrutura
 
-Now that you have successfully run the app, let's make changes!
+```
+src/
+├── navigation/      # tipos e rotas do stack navigator
+├── screens/
+│   ├── Button/      # uma tela por propriedade avaliada
+│   ├── Image/
+│   ├── Input/
+│   ├── Switch/
+│   ├── Text/
+│   ├── _components/ # ScreenLayout / TestLayout compartilhados
+│   └── HomeScreen.tsx
+└── theme.ts
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Como avaliar uma tela
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. Ative o leitor de tela (TalkBack no Android ou VoiceOver no iOS).
+2. Abra a tela do componente alvo a partir da home.
+3. Navegue pelo elemento "Nativo" e depois pelo elemento "Paper".
+4. Compare o que o leitor anuncia em cada caso — rótulo, papel, estado, dicas.
